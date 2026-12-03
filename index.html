@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دعوة زفاف</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #eee5d8;
+      font-family: 'Reem Kufi', sans-serif;
+      color: #523f2c;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    body.unlocked {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* شاشة البداية: الصورة رقم 1 كليك الانفتيشن */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: #eee5d8;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 100%;
+      max-height: 88vh;
+    }
+
+    .intro-wrapper img {
+      max-width: 100%;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(102, 83, 63, 0.2);
+      transition: transform 0.3s ease;
+    }
+
+    #intro-screen:hover .intro-wrapper img {
+      transform: scale(1.015);
+    }
+
+    /* كلمة Open بخط أبيض مرتب في منتصف الصورة الأولى */
+    .open-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      font-family: 'Reem Kufi', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+      padding: 10px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 25px;
+      background: rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(4px);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* حاوية السكرول لباقي الصور: ظاهرة مباشرة بعد الكليك */
+    .container {
+      width: 100%;
+      max-width: 550px;
+      margin: 0 auto;
+      padding: 40px 18px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 42px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    body.unlocked .container {
+      opacity: 1;
+    }
+
+    .slide-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-img {
+      width: 100%;
+      max-height: 82vh;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(102, 83, 63, 0.15);
+      display: block;
+    }
+
+    /* زر الانتقال للموقع فقط بدون خريطة مدمجة */
+    .location-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 12px 32px;
+      background: #a99172;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      border-radius: 25px;
+      box-shadow: 0 5px 16px rgba(169, 145, 114, 0.35);
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .location-btn:hover {
+      background: #8c7356;
+      transform: translateY(-2px);
+    }
+
+    /* قسم العد التنازلي لـ 12 / 12 */
+    .section-box {
+      width: 100%;
+      padding: 24px 18px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(169, 145, 114, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(102, 83, 63, 0.1);
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: 20px;
+      color: #523f2c;
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: #8c7356;
+      margin-bottom: 18px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .time-unit {
+      background: #ffffff;
+      border: 1px solid rgba(169, 145, 114, 0.35);
+      border-radius: 12px;
+      padding: 12px 6px;
+      box-shadow: 0 4px 12px rgba(102, 83, 63, 0.06);
+    }
+
+    .time-num {
+      font-size: 22px;
+      font-weight: 600;
+      color: #523f2c;
+      line-height: 1.2;
+    }
+
+    .time-label {
+      font-size: 12px;
+      color: #947e62;
+      margin-top: 4px;
+    }
+
+    /* قسم تأكيد الحضور */
+    .rsvp-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .rsvp-input,
+    .rsvp-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(169, 145, 114, 0.55);
+      border-radius: 10px;
+      background: #ffffff;
+      color: #523f2c;
+      font-family: 'Reem Kufi', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .rsvp-input:focus,
+    .rsvp-select:focus {
+      border-color: #8c7356;
+    }
+
+    .rsvp-btn {
+      width: 100%;
+      padding: 12px 24px;
+      background: #a99172;
+      color: #ffffff;
+      border: none;
+      border-radius: 25px;
+      font-family: 'Reem Kufi', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(169, 145, 114, 0.35);
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .rsvp-btn:hover {
+      background: #8c7356;
+      transform: translateY(-2px);
+    }
+
+    .rsvp-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #523f2c;
+      min-height: 20px;
+    }
+
+    /* اللوغو الخاص بكِ في النهاية بعد الصورة الأخيرة */
+    .brand-logo {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .brand-logo .ty-text {
+      font-family: 'Great Vibes', cursive;
+      font-size: 36px;
+      color: #523f2c;
+      line-height: 1;
+    }
+    .brand-logo .sub-text {
+      font-family: sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #947e62;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" loop playsinline preload="auto">
+    <source src="./sound.mp3" type="audio/mpeg">
+    <source src="./sound.wav" type="audio/wav">
+    <source src="./sound.ogg" type="audio/ogg">
+    <source src="sound.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- الصورة 1: كليك الانفتيشن الذي يبدأ الدعوة -->
+  <div id="intro-screen">
+    <div class="intro-wrapper">
+      <img class="smart-img" data-num="1" src="" alt="1">
+      <span class="open-badge">Open</span>
+    </div>
+  </div>
+
+  <!-- باقي الصور تظهر مباشرة بعد الضغط -->
+  <div class="container">
+    
+    <!-- الصورة 2 + زر الانتقال للموقع (قاعة الكرم) -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="2" src="" alt="2">
+      <a
+        href="https://maps.google.com/?q=قاعة+الكرم+للأفراح"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="location-btn">
+        📍 الانتقال للموقع
+      </a>
+    </section>
+
+    <!-- الصورة 3 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="3" src="" alt="3">
+    </section>
+
+    <!-- الصورة 4 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="4" src="" alt="4">
+    </section>
+
+    <!-- الصورة 5 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="5" src="" alt="5">
+    </section>
+
+    <!-- الصورة 6 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="6" src="" alt="6">
+    </section>
+
+    <!-- الصورة 7 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="7" src="" alt="7">
+    </section>
+
+    <!-- الصورة 8 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="8" src="" alt="8">
+    </section>
+
+    <!-- الصورة 9 -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="9" src="" alt="9">
+    </section>
+
+    <!-- العد التنازلي لـ 12 / 12 قبل الصورة الأخيرة -->
+    <section class="section-box">
+      <h2 class="section-title">العد التنازلي ليوم الفرح (12 / 12)</h2>
+      <p class="section-subtitle">ننتظركم بكل حب لنشارككم أجمل اللحظات</p>
+      <div class="countdown-grid">
+        <div class="time-unit">
+          <div class="time-num" id="cd-days">00</div>
+          <div class="time-label">يوم</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-num" id="cd-hours">00</div>
+          <div class="time-label">ساعة</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-num" id="cd-minutes">00</div>
+          <div class="time-label">دقيقة</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-num" id="cd-seconds">00</div>
+          <div class="time-label">ثانية</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تأكيد الحضور قبل الصورة الأخيرة -->
+    <section class="section-box">
+      <h2 class="section-title">تأكيد الحضور</h2>
+      <p class="section-subtitle">يسعدنا معرفة حضوركم</p>
+      <form class="rsvp-form" id="rsvp-form">
+        <input
+          type="text"
+          class="rsvp-input"
+          id="guest-name"
+          placeholder="الاسم الكامل"
+          required>
+        <select class="rsvp-select" id="guest-status" required>
+          <option value="سأحضر بكل سرور">سأحضر بكل سرور</option>
+          <option value="أعتذر عن الحضور">أعتذر عن الحضور</option>
+        </select>
+        <select class="rsvp-select" id="guest-count">
+          <option value="1 شخص">عدد الأشخاص: 1 شخص</option>
+          <option value="2 أشخاص">عدد الأشخاص: 2 أشخاص</option>
+          <option value="3 أشخاص">عدد الأشخاص: 3 أشخاص</option>
+          <option value="4 أشخاص">عدد الأشخاص: 4 أشخاص</option>
+          <option value="أكثر من 4">عدد الأشخاص: أكثر من 4</option>
+        </select>
+        <button type="submit" class="rsvp-btn">إرسال تأكيد الحضور</button>
+      </form>
+      <div class="rsvp-msg" id="rsvp-msg"></div>
+    </section>
+
+    <!-- الصورة 10: الأخيرة، وبعدها اللوغو آخر شيء -->
+    <section class="slide-card">
+      <img class="slide-img smart-img" data-num="10" src="" alt="10">
+      <div class="brand-logo">
+        <div class="sub-text">Designed by</div>
+        <div class="ty-text">T&amp;Y</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const introScreen = document.getElementById('intro-screen');
+      const music = document.getElementById('bg-music');
+      let isOpened = false;
+
+      // دالة لاختبار الامتدادات وتعيين المسار الصحيح لكل صورة مباشرة
+      function resolveImageSrc(img) {
+        const num = img.getAttribute('data-num');
+        const exts = ['jpg', 'jpeg', 'png', 'jpg.jpeg', 'webp'];
+        let current = 0;
+
+        function tryNext() {
+          if (current >= exts.length) return;
+          const candidateUrl = `./${num}.${exts[current]}`;
+          const tester = new Image();
+
+          tester.onload = () => {
+            img.src = candidateUrl;
+          };
+
+          tester.onerror = () => {
+            current++;
+            tryNext();
+          };
+
+          tester.src = candidateUrl;
+        }
+
+        tryNext();
+      }
+
+      document.querySelectorAll('.smart-img').forEach(resolveImageSrc);
+
+      // فتح الدعوة وإظهار الصور فوراً عند الضغط على الصورة الأولى
+      function openInvitation() {
+        if (isOpened) return;
+        isOpened = true;
+
+        if (music) {
+          music.play().catch(e => console.log("Audio error:", e));
+        }
+
+        introScreen.classList.add('hidden');
+        document.body.classList.add('unlocked');
+        window.scrollTo(0, 0);
+      }
+
+      introScreen.addEventListener('click', openInvitation);
+      introScreen.addEventListener('touchstart', openInvitation, { passive: true });
+
+      // العد التنازلي لتاريخ 12 / 12
+      function getTargetDateDec12() {
+        const now = new Date();
+        let year = now.getFullYear();
+        const targetThisYear = new Date(year, 11, 12, 0, 0, 0);
+        if (now > targetThisYear) {
+          year += 1;
+        }
+        return new Date(year, 11, 12, 0, 0, 0);
+      }
+
+      const targetDate = getTargetDateDec12();
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMinutes = document.getElementById('cd-minutes');
+      const elSeconds = document.getElementById('cd-seconds');
+
+      function updateCountdown() {
+        const now = new Date().getTime();
+        const diff = targetDate.getTime() - now;
+
+        if (diff <= 0) {
+          elDays.textContent = "00";
+          elHours.textContent = "00";
+          elMinutes.textContent = "00";
+          elSeconds.textContent = "00";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        elDays.textContent = String(days).padStart(2, '0');
+        elHours.textContent = String(hours).padStart(2, '0');
+        elMinutes.textContent = String(minutes).padStart(2, '0');
+        elSeconds.textContent = String(seconds).padStart(2, '0');
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // تأكيد الحضور
+      const rsvpForm = document.getElementById('rsvp-form');
+      const rsvpMsg = document.getElementById('rsvp-msg');
+
+      if (rsvpForm) {
+        rsvpForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('guest-name').value.trim();
+          const status = document.getElementById('guest-status').value;
+          const count = document.getElementById('guest-count').value;
+
+          if (!name) return;
+
+          rsvpMsg.textContent = `تم تسجيل ردك يا ${name} (${status} - ${count}). شكرًا لمشاركتنا!`;
+          rsvpForm.reset();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
